@@ -1177,7 +1177,7 @@ async function entrarCom(papel,email,senha){
  S={papel};poeSessao(j);poeK('nv_papel',papel);vista='';if(antes&&antes.uid===S.uid&&papelAntes===papel){D=comExec(antes.D);snap=g||{}}else{D=vazio();snap={};const z=regs(D);for(const k in z)snap[k]=canon(z[k])}
  let r;try{r=await rpc('meus_dados',{papel,visto:''})}catch(e){S=null;localStorage.removeItem('nv_s');throw e}
  if(papel==='aluno'?!lst(r.alunos).length:!r.marca){S=null;['nv_s','nv_d','nv_snap'].forEach(k=>localStorage.removeItem(k));D=vazio();snap={};throw Object.assign(new Error(papel==='aluno'?'Esta conta não está ligada a um personal. Peça um código de acesso.':'Esta conta é de aluno. Volte e toque em “Sou aluno”.'),{st:1})}
- S.per=r.pasta;poeK('nv_s',S);junta(lTudo(r));vista=r.marca_dados;poeK('nv_tipo',papel);entraJa();sincroniza();modoAv().then(()=>{if(P[0]==='hoje'||P[0]==='painel')mostrar()});vaiAlvo()}
+ S.per=r.pasta;poeK('nv_s',S);junta(lTudo(r));vista=r.marca_dados;poeK('nv_tipo',papel);entraJa();sincroniza();modoAv().then(()=>{if(P[0]==='hoje'||P[0]==='painel')mostrar();religaAv()});vaiAlvo()}
 function limpaAqui(){C=null;['nv_s','nv_d','nv_snap','nv_papel'].forEach(k=>localStorage.removeItem(k));S=null;snap={};vista='';Object.keys(VU).forEach(k=>{URL.revokeObjectURL(VU[k]);delete VU[k]});noBanco('readwrite',o=>o.clear()).catch(()=>{});D=vazio();poeExs()}
 // acesso perdido: volta à entrada, mas guarda no aparelho o que ainda não foi enviado
 function saiJa(t){S=null;localStorage.removeItem('nv_s');D=vazio();snap={};folha='';pilha=fora();mostrar();aviso(t)}
@@ -1254,7 +1254,7 @@ Object.assign(A,{
   if(S&&leK('nv_av'))await Promise.race([soltaAv(),new Promise(f=>setTimeout(f,3000))]);avM='';avD=null;setTimeout(modoAv,0);if(S){const tk=S.at;pede('/auth/v1/logout?scope=local',{tk}).catch(()=>{})}certeza='';W=null;limpaAqui();pilha=fora();mostrar()}
 });
 // ==== Atualização do app: o servidor diz qual é a última versão e a mínima aceita (a última crítica) ====
-const VERSAO='1.6.2';let nvV=null;
+const VERSAO='1.6.3';let nvV=null;
 const maior=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
 const atualizaJa=async v=>{const l=nativo()?(iosA?v.ios:v.android):'';if(l){location.href=l;return}try{if(self.caches)for(const k of await caches.keys())await caches.delete(k);if(avR)await avR.update()}catch(e){}location.reload()};
 function telaTrava(v){if(document.getElementById('trava'))return;guardaTudo();const e=document.createElement('div');e.id='trava';e.setAttribute('role','alertdialog');e.setAttribute('aria-label','Atualização necessária');e.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center;overflow:auto';
@@ -1280,6 +1280,10 @@ T.avisos=()=>{const per=S&&S.papel==='personal';let c='';
  else c=`<section class="vd sws" style="margin-top:20px">${per?chaveA('fim','Aluno terminou o treino','Na hora em que ele concluir'):chaveA('vespera','Lembrete da véspera','Às 19h, se houver treino amanhã')+chaveA('dia','Lembrete do dia','Às 7h, nos dias de treino')}</section><button class="bt perigo" style="margin-top:14px" data-a="desligaAv">Desligar neste aparelho</button>`;
  return `<main class="pf">${topo2('Notificações')}${c}<div class="erro" id="erro" role="alert"></div></main>${avM==='desligado'?`<div class="rod"><button class="bt" data-a="ligaAv">${ic(I.sino,20)}Ligar notificações</button></div>`:''}`};
 async function carregaAv(){CE='';await modoAv();try{if(avM==='ligado'||avM==='desligado')avD=await rpc('avisos_estado',{p_papel:S.papel})}catch(e){CE=esc(msg(e))}if(P[0]==='avisos')mostrar()}
+async function inscreveAv(quieto){const k=u8(avD.chave),eu=S.uid+S.papel;let s=await avR.pushManager.getSubscription();if(s&&s.options&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(k)){await s.unsubscribe();s=null}if(!s)s=await avR.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+ const j=s.toJSON();await rpc('avisos_liga',{p_papel:S.papel,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_fuso:Intl.DateTimeFormat().resolvedOptions().timeZone||'',p_quieto:quieto});if(!S||S.uid+S.papel!==eu){await rpc('avisos_desliga',{p_endpoint:j.endpoint}).catch(()=>{});return}poeK('nv_av',eu);poeK('nv_avq',eu);poeK('nv_ep',j.endpoint)}
+// sair solta o aparelho; quem tinha ligado as notificações volta a recebê-las ao entrar de novo, sem precisar ligar outra vez
+let religando=false;async function religaAv(){if(S&&avM==='ligado')poeK('nv_avq',S.uid+S.papel);if(religando||!S||!avR||avM!=='desligado'||leK('nv_avq')!==S.uid+S.papel||Notification.permission!=='granted')return;religando=true;try{avD=await rpc('avisos_estado',{p_papel:S.papel});if(avD&&avD.chave)await inscreveAv(true)}catch(e){console.info('religar avisos',e)}religando=false;await modoAv();if(P&&['hoje','painel','perfil','conta','avisos'].includes(P[0])&&!folha)mostrar()}
 async function soltaAv(){const s=await subA(),ep=s?s.endpoint:leK('nv_ep');localStorage.removeItem('nv_av');if(ep)try{await rpc('avisos_desliga',{p_endpoint:ep});localStorage.removeItem('nv_ep')}catch(e){}if(s)try{await s.unsubscribe()}catch(e){}}
 const convAv=()=>S&&['instalar','desligado'].includes(avM)&&!leK('nv_avx')?`<div class="vd lx" style="padding:12px 8px 12px 12px;margin-top:16px"><button class="lin cres" style="gap:13px" data-a="avisos"><span class="ltr">${ic(I.sino,23)}</span><span class="cres"><h3>Ligue as notificações</h3><p class="sub" style="font-size:14px;margin-top:2px">${S.papel==='personal'?'Saiba quando um aluno terminar o treino':'Receba lembretes dos seus treinos'}</p></span></button><button class="red" style="background:none" data-a="fechaAv" aria-label="Agora não">${ic(I.x,18)}</button></div>`:'';
 const hojeDemo=T.hoje;T.hoje=()=>hojeDemo().replace('<section',()=>convV()+convAv()+'<section');const painelB=T.painel;T.painel=()=>painelB().replace('<section',()=>convV()+convAv()+'<section');
@@ -1290,15 +1294,14 @@ async function vaiAlvo(){const m=/#(treino)=([\w-]{1,40})\/(\d{4}-\d\d-\d\d)$|#(
 const leAlvo=()=>{if(/^#(treino|dia)=/.test(location.hash)){alvo=location.hash;history.replaceState(null,'',location.pathname);vaiAlvo()}};
 addEventListener('hashchange',leAlvo);
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&typeof e.data.u==='string'){const i=e.data.u.indexOf('#');if(i>=0){alvo=e.data.u.slice(i);vaiAlvo()}}});
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{avR=r}).catch(()=>{}).then(modoAv).then(()=>{if(P&&(P[0]==='hoje'||P[0]==='painel')&&!folha)mostrar()})}else modoAv();
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{avR=r}).catch(()=>{}).then(modoAv).then(()=>{if(P&&(P[0]==='hoje'||P[0]==='painel')&&!folha)mostrar();religaAv()})}else modoAv();
 Object.assign(A,{
  avisos:()=>{ir('avisos');carregaAv()},fechaAv:()=>{poeK('nv_avx',1);mostrar()},
  ligaAv:async()=>{if(!avD||!avD.chave)return erro('O servidor ainda não respondeu. Tente de novo em instantes.');const b=app.querySelector('.rod .bt');b.disabled=true;
   try{const p=await Notification.requestPermission();if(p!=='granted'){await modoAv();mostrar();if(avM!=='negado')erro('Sem a permissão do celular, não dá para avisar.');return}
-   const k=u8(avD.chave);let s=await avR.pushManager.getSubscription();if(s&&s.options&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(k)){await s.unsubscribe();s=null}if(!s)s=await avR.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
-   const j=s.toJSON();await rpc('avisos_liga',{p_papel:S.papel,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_fuso:Intl.DateTimeFormat().resolvedOptions().timeZone||''});poeK('nv_av',S.uid+S.papel);poeK('nv_ep',j.endpoint);await modoAv();mostrar();aviso('Pronto! Uma notificação de teste está a caminho.')
+   await inscreveAv(false);await modoAv();mostrar();aviso('Pronto! Uma notificação de teste está a caminho.')
   }catch(e){console.warn(e);if(b.isConnected)b.disabled=false;erro(e.st||e.rede?msg(e):'O celular não deixou ligar as notificações. Tente de novo.')}},
- desligaAv:async()=>{await soltaAv();await modoAv();mostrar();aviso('Notificações desligadas neste aparelho.')},
+ desligaAv:async()=>{localStorage.removeItem('nv_avq');await soltaAv();await modoAv();mostrar();aviso('Notificações desligadas neste aparelho.')},
  gostoAv:async k=>{avD[k]=!avD[k];mostrar();try{await rpc('avisos_gosto',{p_papel:S.papel,p_vespera:avD.vespera,p_dia:avD.dia,p_fim:avD.fim})}catch(e){avD[k]=!avD[k];mostrar();erro(msg(e))}}
 });
 // ---- ritmo: mais rápido quando o personal acompanha alguém treinando
