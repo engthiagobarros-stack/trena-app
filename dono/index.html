@@ -30,7 +30,7 @@ label{display:block;font-weight:600;margin:16px 0 7px}
 input,select,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid #5B6A94;background:rgba(8,13,36,.6);font-size:16px}textarea{min-height:120px;resize:vertical}select option{background:#17264B}
 input[type=checkbox]{width:22px;min-height:22px;accent-color:#386BFF;flex:none}.ck{display:flex;gap:12px;align-items:center;font-weight:500}
 .erro{color:var(--rosa);font-weight:550;min-height:22px;margin-top:12px}
-dialog{border:1px solid var(--borda);border-radius:24px;background:#111B3C;color:var(--tx);width:min(480px,calc(100vw - 28px));padding:22px;max-height:calc(100dvh - 40px);overflow:auto}dialog::backdrop{background:rgba(2,4,14,.72)}
+dialog{border:1px solid var(--borda);border-radius:24px;background:#111B3C;color:var(--tx);width:min(480px,calc(100vw - 28px));padding:22px;max-height:calc(100dvh - 40px);overflow:auto}dialog .pe{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px 22px;background:#111B3C;border-top:1px solid var(--borda)}dialog.tec{scroll-padding:20px 0 96px}dialog.tec .pe{padding-bottom:12px}dialog::backdrop{background:rgba(2,4,14,.72)}
 .pe{display:flex;gap:10px;margin-top:20px}.pe .bt{flex:1}
 .cod{font-size:36px;font-weight:700;letter-spacing:.06em;text-align:center;margin:16px 0 6px;user-select:all;-webkit-user-select:all}
 .li{display:flex;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--borda)}.li:first-child{border:0}
@@ -118,7 +118,19 @@ const A={
  salvaAj:(v,b)=>{const c=so($('j_c').value);if(c&&(c.length<10||c.length>13))return $('jerro').textContent='Confira o WhatsApp, com DDD.';faz(b,()=>rpc('dono_ajustes',{p_pagamento:$('j_p').value.trim(),p_contato:c}),'Dados salvos.','jerro')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
-document.addEventListener('pointerup',e=>{const f=document.activeElement;if(f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.type!=='checkbox'&&e.target.closest&&!e.target.closest('input,textarea,select,label,button,a'))f.blur()});
+// teclado do celular: a janela fica inteira acima dele, com os botões à vista, e tocar fora do campo fecha o teclado
+const VV=window.visualViewport,campo=()=>{const f=document.activeElement;return f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.type!=='checkbox'?f:null};let tq=null;
+function ajusta(){const f=campo(),ab=VV&&dg.open&&innerHeight-VV.height>120&&Math.abs((VV.scale||1)-1)<.05;dg.classList.toggle('tec',!!ab);Object.assign(dg.style,ab?{top:VV.offsetTop+10+'px',bottom:'auto',marginTop:'0',maxHeight:VV.height-20+'px'}:{top:'',bottom:'',marginTop:'',maxHeight:''});if(ab&&f)setTimeout(()=>{if(campo()===f)f.scrollIntoView({block:'nearest'})},60)}
+if(VV){VV.addEventListener('resize',ajusta);VV.addEventListener('scroll',()=>{if(dg.classList.contains('tec'))dg.style.top=VV.offsetTop+10+'px'})}
+document.addEventListener('focusin',ajusta);document.addEventListener('focusout',()=>setTimeout(ajusta,50));
+document.addEventListener('pointerdown',e=>{tq=[e.clientX,e.clientY]},true);
+const foraC=e=>e.target.closest&&!e.target.closest('input,textarea,select,label.ck,button,a');
+document.addEventListener('pointerup',e=>{const f=campo();if(f&&tq&&Math.hypot(e.clientX-tq[0],e.clientY-tq[1])<=12&&foraC(e)){f.dataset.fecha='1';f.blur();setTimeout(()=>delete f.dataset.fecha,400)}},true);
+// o título do campo ocupa a linha toda: se o toque nele era para fechar o teclado, não abre de novo
+document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('label:not(.ck)');if(l&&document.querySelector('[data-fecha]'))e.preventDefault()},true);
+document.addEventListener('keydown',e=>{const f=campo();if(e.key==='Enter'&&f&&f.tagName==='INPUT'&&dg.open){e.preventDefault();f.blur()}});
+// mensagem de erro sempre à vista
+new MutationObserver(()=>{const e=$('derro');if(e&&e.textContent)e.scrollIntoView({block:'center'})}).observe(dg,{childList:true,subtree:true,characterData:true});
 document.addEventListener('input',e=>{if(e.target.id==='bx'){busca=e.target.value;$('lp').innerHTML=listaPer()}});
 document.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.bt');if(b.disabled)return;b.disabled=true;b.textContent='Aguarde…';try{poe(await pede('/auth/v1/token?grant_type=password',{email:$('e').value.trim().toLowerCase(),password:$('s').value}));await carrega()}catch(x){const m=x.cod==='42501'?'Esta conta não tem acesso a esta página.':x.cod==='invalid_credentials'?'E-mail ou senha incorretos.':x.message,v=$('e')?$('e').value:'';S=null;guarda();tela();$('e').value=v;$('erro').textContent=m}});
 tela();if(S)carrega().catch(e=>{S=null;guarda();tela();$('erro').textContent=e.message});
