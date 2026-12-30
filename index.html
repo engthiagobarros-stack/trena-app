@@ -233,6 +233,8 @@ main.pf .passo{background:var(--vidro);border:1px solid var(--borda)}main.pf .pa
 @media(prefers-reduced-motion:reduce){.fl2>div{animation:none}}
 @media(prefers-reduced-motion:reduce){main.surge{animation:none}*{transition:none!important}}
 svg text{font-family:Figtree,sans-serif}
+.desc.fimd{background:radial-gradient(80% 46% at 50% 36%,rgba(255,107,44,.5),transparent),var(--bg)}.fimd h2,.fimd .anel .n{color:#FF9A5C}.fimd #arco{stroke:#FF7A3D;stroke-width:14}.fimd .anel .n span{animation:bate .9s ease-out}@keyframes bate{0%{transform:scale(1.22)}45%{transform:none}}
+@media(prefers-reduced-motion:reduce){.fimd .anel .n span{animation:none}}
 </style>
 </head>
 <body>
@@ -607,7 +609,10 @@ function outroEx(e,depois){ // depois=true: ao terminar um, volta primeiro para 
 function vaiEx(k){const e=D.exec;if(!(k>=0&&k<e.itens.length))return;certeza='';e.i=k;e.ate=0;if(e.adia)e.adia[k]=0;salvar();tocando=true;mostrar();app.querySelector('main').scrollTop=0}
 const FORCA=['Great!','Perfect!','Very good!','Awesome!','Amazing!','Nice!','Excellent!','So strong!','Well done!','On fire!','Keep going!','Unstoppable!','Beast mode!','Good job!','Fantastic!','Power up!','Super!','Boom!'],VITORIA=['Level up!','Crushed it!','Nailed it!','Champion!','Legendary!','Victory!']; // VITORIA: última série do exercício
 // sons gerados na hora: [nota em Hz, início, duração]
-const SOM=[[988,0,.09],[1319,.075,.34]],SOMV=[[523,0,.13],[659,.09,.13],[784,.18,.13],[1047,.27,.5],[1319,.27,.5]];let ctxA=null;
+const SOM=[[988,0,.09],[1319,.075,.34]],SOMV=[[523,0,.13],[659,.09,.13],[784,.18,.13],[1047,.27,.5],[1319,.27,.5]],SOMT=[[740,0,.08]],SOMT3=[[988,0,.1]],SOMI=[[784,0,.11],[784,.15,.11],[1175,.3,.6],[1568,.3,.6]];let ctxA=null; // SOMT: contagem final do descanso; SOMT3: 3 últimos segundos; SOMI: hora de começar
+const tocaJa=l=>{if(D.semSom)return;const c=acordaSom();if(c&&c.state==='running')notas(c,l)};
+// enquanto o descanso corre, pede ao celular para não apagar a tela: com ela apagada o som não toca
+let luzA=null;const telaAcesa=async on=>{try{if(on){if(!luzA&&navigator.wakeLock&&!document.hidden){luzA=1;luzA=await navigator.wakeLock.request('screen');luzA.addEventListener('release',()=>{luzA=null})}}else if(luzA&&luzA.release){const l=luzA;luzA=null;l.release()}}catch(e){luzA=null}};let ultT=0;
 function notas(c,l){const t0=c.currentTime+.02,vol=c.createGain();vol.gain.value=1.7;vol.connect(c.destination);l.forEach(([f,t,d])=>[['triangle',.2,1],['square',.035,1],['sine',.06,2]].forEach(([tp,v,m])=>{const o=c.createOscillator(),g=c.createGain(),a=t0+t;o.type=tp;o.frequency.value=f*m;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.006);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g).connect(vol);o.start(a);o.stop(a+d+.02)}))}
 // o iPhone só libera áudio dentro de um toque: acordaSom roda em todo toque durante o treino
 function acordaSom(){if(D.semSom)return null;try{if(navigator.audioSession)navigator.audioSession.type='ambient';/* toca por cima da música, sem pausar */if(!ctxA||ctxA.state==='closed'){ctxA=new(window.AudioContext||window.webkitAudioContext)();const b=ctxA.createBufferSource();b.buffer=ctxA.createBuffer(1,1,22050);b.connect(ctxA.destination);b.start(0)}if(ctxA.state!=='running')ctxA.resume().catch(()=>{});return ctxA}catch(e){return null}}
@@ -615,8 +620,9 @@ function toque(ultima,falhou){const c=acordaSom();if(!c){if(falhou&&!D.semSom)fa
  setTimeout(()=>{if(ok)return;ok=true;c.removeEventListener('statechange',f);try{c.close()}catch(e){}if(ctxA===c)ctxA=null;if(falhou)falhou()},900)}
 let tmAv=0;function aviso(t){let e=app.querySelector('.avs');if(!e){e=document.createElement('div');e.className='avs';e.setAttribute('role','status');app.appendChild(e)}e.textContent=t;clearTimeout(tmAv);tmAv=setTimeout(()=>e.remove(),4500)}
 let ultF='';
-function incentivo(ultima){toque(ultima);const l=(ultima?VITORIA:FORCA).filter(x=>x!==ultF),w=ultF=l[Math.random()*l.length|0],z=(a,b)=>a+Math.random()*(b-a),v=app.querySelector('.gam');if(v)v.remove();
- const d=document.createElement('div');d.className='gam';d.setAttribute('role','status');d.lang='en';const n=ultima?34:22,cs=['var(--luz)','var(--cor2)','#fff','var(--cor)','#FFD166'];
+const VAMOS=['Vamos lá!','Let’s go!','Vambora!','Próxima série!','Bora!','Sua vez!','É agora!','Go, go, go!','Partiu!','Foco total!','Hora do show!','Next round!']; // fim do descanso
+function incentivo(ultima,lista){if(!lista)toque(ultima);const l=(lista||(ultima?VITORIA:FORCA)).filter(x=>x!==ultF),w=ultF=l[Math.random()*l.length|0],z=(a,b)=>a+Math.random()*(b-a),v=app.querySelector('.gam');if(v)v.remove();
+ const d=document.createElement('div');d.className='gam';d.setAttribute('role','status');d.lang=lista?'pt-BR':'en';const n=ultima?34:22,cs=['var(--luz)','var(--cor2)','#fff','var(--cor)','#FFD166'];
  d.innerHTML=`<div><u></u><u></u>${Array.from({length:n},(_,k)=>{const g=k/n*6.283+z(-.15,.15),r=z(110,ultima?250:200);return `<i style="--x:${Math.cos(g)*r|0}px;--y:${Math.sin(g)*r|0}px;--r:${z(-300,300)|0}deg;--t:${z(11,21)|0}px;--b:${k%3?'50%':'3px'};--c:${cs[k%5]}"></i>`}).join('')}<p aria-label="${w}" style="font-size:${82}px">${[...w].map((c,k)=>`<span aria-hidden="true" style="--n:${k}">${c}</span>`).join('')}</p></div>`;
  app.appendChild(d);const pf=d.querySelector('p');pf.style.fontSize=Math.min(82,82*app.clientWidth*.82/pf.offsetWidth)+'px';d.addEventListener('animationend',e=>{if(e.target===d)d.remove()});if(navigator.vibrate)navigator.vibrate(ultima?[30,50,60]:35)}
 let nc=null;
@@ -641,9 +647,10 @@ function painel(){
  document.getElementById('desc').innerHTML=e.ate?`<div class="desc"><h2 style="text-align:center">Descanso</h2><div class="anel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="10"/><circle id="arco" cx="100" cy="100" r="90" fill="none" stroke="var(--luz)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.500"/></svg><div class="n" id="rel"></div></div><div class="vd lx" style="margin:0 0 14px">${mini(i.ex)}<div class="cres"><p class="peq" style="color:#C9CFDA">A seguir</p><h3>Série ${f+1} de ${i.series}</h3><p class="peq" style="color:#C9CFDA">${i.reps} repetições${i.carga?' com '+num(i.carga)+' kg':''}</p></div></div><div style="display:flex;gap:10px"><button class="bt s" data-a="mais15">+15 s</button><button class="bt" data-a="pular">Pular descanso</button></div>${pu<0?'':`<button class="lnk" data-a="adia">Fazer outro exercício agora</button>`}</div>`:'';
  relogio()}
 function relogio(){
- const e=D.exec;if(!e||!e.ate||!P||P[0]!=='exec')return;const r=Math.ceil((e.ate-Date.now())/1000);
- if(r<=0){e.ate=0;salvar();if(navigator.vibrate)navigator.vibrate([300,120,300]);painel();return}
- const el=document.getElementById('rel');if(el){el.textContent=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;document.getElementById('arco').style.strokeDashoffset=565.5*(1-Math.min(1,(e.ate-Date.now())/e.tot))}}
+ const e=D.exec;if(!e||!e.ate||!P||P[0]!=='exec'){telaAcesa(false);return}const falta=e.ate-Date.now(),r=Math.ceil(falta/1000);
+ if(r<=0){e.ate=0;ultT=0;salvar();if(navigator.vibrate)navigator.vibrate([300,120,300]);painel();if(falta>-3000){tocaJa(SOMI);incentivo(true,VAMOS)}return}
+ telaAcesa(true);const fim=r<=10;if(fim&&r!==ultT&&!document.hidden)tocaJa(r<=3?SOMT3:SOMT);ultT=fim?r:0;
+ const el=document.getElementById('rel');if(el){const t=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(el.textContent!==t)el.innerHTML=`<span>${t}</span>`;const d=el.closest('.desc');d.classList.toggle('fimd',fim);d.querySelector('h2').textContent=fim?'Prepare-se':'Descanso';document.getElementById('arco').style.strokeDashoffset=565.5*(1-Math.min(1,falta/e.tot))}}
 setInterval(relogio,200);
 const gravaCad=a=>{a.cad={nasc:lerNasc(W.nasc),sexo:W.sexo,alt:Number(W.alt),obj:W.obj,nivel:W.nivel,dias:W.dias,saude:W.saude,obs:(W.obs||'').trim(),comp:W.comp,em:iso(new Date())}; const h=iso(new Date()),pv=Math.round(Number(W.peso.replace(',','.'))*10)/10,m=a.med.find(x=>x.data===h);if(m)m.peso=pv;else a.med.push({data:h,peso:pv})};
 const A={
