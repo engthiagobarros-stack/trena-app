@@ -1032,6 +1032,9 @@ const A={
 };
 app.addEventListener('click',()=>{if(D.sessao&&D.sessao.papel==='aluno'&&D.exec)acordaSom()},true);
 // segurar o mais ou o menos repete: a carga anda de 1 em 1 kg
+// WhatsApp no celular: abre o aplicativo direto, sem criar aba. Pelo link comum sobrava uma aba em branco. No computador, ou dentro de outra página, segue o link comum em aba nova
+const zapAbre=u=>{const q=new URL(u),f=q.pathname.slice(1),cel=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&window.top===window;if(!cel)return window.open(u,'_blank','noopener');location.href='whatsapp://send?'+(f?'phone='+f+'&':'')+'text='+encodeURIComponent(q.searchParams.get('text')||'')};
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="https://wa.me/"]');if(a){ev.preventDefault();zapAbre(a.href)}});
 document.addEventListener('dblclick',ev=>ev.preventDefault()); // toque rápido não dá zoom no iPhone
 {let t=0,seg=false;const para=()=>{clearTimeout(t);t=0};
  app.addEventListener('pointerdown',ev=>{para();seg=false;const b=ev.target.closest('[data-a=passo],[data-a=passoEx],[data-a=campP],[data-a=cgPasso],[data-a=cgReps],[data-a=sjPasso]');if(!b||ev.button)return;const {a,v}=b.dataset,p0=P[0],f0=!!folha,vai=()=>{if(P[0]!==p0||!!folha!==f0)return para();seg=true;A[a](v);t=setTimeout(vai,90)};t=setTimeout(vai,450)});
@@ -1214,7 +1217,7 @@ Object.assign(A,{
   if(ritmoM(a,m).n===3&&certeza!=='nm'){certeza='nm';return erro('O prazo está agressivo demais. Toque de novo se quiser salvar mesmo assim.')}certeza='';a.meta=m;NM=null;salvar();pilha.pop();if(pilha[pilha.length-1][0]==='verMeta')mostrar();else ir('verMeta',a.id)},
  nmApaga:()=>{if(certeza!=='meta'){certeza='meta';return mostrar()}certeza='';aluno(NM.id).meta=null;NM=null;salvar();pilha.pop();if(pilha[pilha.length-1][0]==='verMeta')pilha.pop();mostrar()},
  verMeta:v=>ir('verMeta',v),sgFora:()=>{const a=aluno(P[1]);a.meta.fora=estadoM(a,a.meta).ref;salvar();mostrar()},sgTre:()=>{const id=P[1];pilha.pop();if(pilha[pilha.length-1][0]==='aluno'){pilha[pilha.length-1][2]='treinos';mostrar()}else ir('aluno',id,'treinos')},
- sgMsg:()=>{const a=aluno(P[1]),t=`Oi, ${a.nome.split(' ')[0]}! Vi que nas últimas semanas ficou mais difícil manter os treinos. Aconteceu alguma coisa? Vamos ajustar os dias para caber na sua rotina?`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+ sgMsg:()=>{const a=aluno(P[1]),t=`Oi, ${a.nome.split(' ')[0]}! Vi que nas últimas semanas ficou mais difícil manter os treinos. Aconteceu alguma coisa? Vamos ajustar os dias para caber na sua rotina?`;zapAbre('https://wa.me/?text='+encodeURIComponent(t))}
 });
 const dtBoa=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
 {const c=A.comecar,n=A.antecipa,b=(f,v)=>{const a=aluno(D.sessao.id),t=travaTreino(a);if(t&&!vivo(a))return aviso(t);return f(v)};A.comecar=v=>b(c,v);A.antecipa=v=>b(n,v)}
@@ -1333,7 +1336,7 @@ Object.assign(A,{
  ncApaga:()=>{if(NC.ser){folha=`<div class="folha fl2" data-a="fecha"><div data-a="nada"><h2 style="font-size:20px">Desmarcar treino</h2><p class="sub" style="margin-top:6px">Este treino se repete toda semana.</p><button class="bt s" style="margin-top:18px" data-a="ncSo">Só este dia</button><button class="bt perigo" style="margin-top:10px" data-a="ncTudo">Este e os próximos</button><button class="lnk" data-a="fecha">Cancelar</button></div></div>`;return mostrar()}if(certeza!=='nc'){certeza='nc';return mostrar()}certeza='';const a=aluno(NC.al);a.comp=a.comp.filter(x=>x.id!==NC.id);NC=null;salvar();voltar()},
  ncSo:()=>{const a=aluno(NC.al);a.comp=a.comp.filter(x=>x.id!==NC.id);folha='';NC=null;salvar();voltar()},ncTudo:()=>{const a=aluno(NC.al);tiraSerie(a,NC.ser,NC.de0);a.comp=a.comp.filter(x=>x.id!==NC.id);folha='';NC=null;salvar();voltar()},
  ncFaz:()=>{const a=aluno(NC.al),{tp,id}=NC;NC=null;pilha.pop();faz(a,tp,id)},
- cvMsg:v=>{const a=aluno(v),p=parado(a),t=p>=7?`Oi, ${a.nome.split(' ')[0]}! Senti sua falta nos treinos. Está tudo bem? Posso ajustar seus dias para caber na sua rotina.`:`Oi, ${a.nome.split(' ')[0]}! Como estão os treinos? Alguma dor, dúvida ou exercício que não está rendendo?`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')},
+ cvMsg:v=>{const a=aluno(v),p=parado(a),t=p>=7?`Oi, ${a.nome.split(' ')[0]}! Senti sua falta nos treinos. Está tudo bem? Posso ajustar seus dias para caber na sua rotina.`:`Oi, ${a.nome.split(' ')[0]}! Como estão os treinos? Alguma dor, dúvida ou exercício que não está rendendo?`;zapAbre('https://wa.me/?text='+encodeURIComponent(t))},
  cvOk:v=>{const [id,c]=v.split('|'),a=aluno(id),o=c&&(a.comp||[]).find(x=>x.id===c);if(o){o.st='feito';o.data=hojeK()}else a.comp=[...(a.comp||[]),{id:novoId(),tp:'conv',st:'feito',data:hojeK(),hora:'',local:'',avisar:false,rep:true}];if(parado(a)>=7){const k=cfgDe(a);k.ad={...(k.ad||{}),par:iso(dia(3))}}folha='';salvar();mostrar();aviso('Conversa registrada.')},
  agRegras:()=>{RE={};for(const k in RG0)RE[k]=regra(k);ir('regras')},agRegAl:v=>{const a=aluno(v);RE={};RGN.forEach(([k])=>RE[k]=regra(k,a));ir('regras',v)},
  rgPasso:v=>{const [k,q]=v.split(','),r=RGN.find(x=>x[0]===k);RE[k]=Math.min(r[4],Math.max(r[3],RE[k]+Number(q)));document.getElementById('rg_'+k).textContent=semN(RE[k])},rgLiga:k=>{RE[k]=!RE[k];mostrar()},
@@ -2176,7 +2179,7 @@ Object.assign(A,{
   if(S&&leK('nv_av'))await Promise.race([soltaAv(),new Promise(f=>setTimeout(f,3000))]);avM='';avD=null;setTimeout(modoAv,0);if(S){const tk=S.at;pede('/auth/v1/logout?scope=local',{tk}).catch(()=>{})}certeza='';W=null;limpaAqui();pilha=fora();mostrar()}
 });
 // ==== Atualização do app: o servidor diz qual é a última versão e a mínima aceita (a última crítica) ====
-const VERSAO='1.27.5';let nvV=null;
+const VERSAO='1.27.6';let nvV=null;
 const maior=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
 const atualizaJa=async v=>{const l=nativo()?(iosA?v.ios:v.android):'';if(l){location.href=l;return}try{if(self.caches)for(const k of await caches.keys())await caches.delete(k);if(avR)await avR.update()}catch(e){}location.reload()};
 function telaTrava(v){if(document.getElementById('trava'))return;guardaTudo();const e=document.createElement('div');e.id='trava';e.setAttribute('role','alertdialog');e.setAttribute('aria-label','Atualização necessária');e.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center;overflow:auto';
