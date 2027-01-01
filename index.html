@@ -369,6 +369,7 @@ main section.vd.sws:not([style*="border-color"]):not(.mp){padding-left:0!importa
 main select,main input[type=time]{border-radius:8px!important;border-color:var(--borda2)!important;background:var(--bg)!important}
 :root .sg.abas2 .on{background:none!important;box-shadow:inset 0 -3px 0 var(--luz)!important}
 .nv.stg:has(.fig.sf) #vel,.nv.stg:has(.fig.sf) #play{display:none}.nv.stg .fig.sf{height:220px;aspect-ratio:auto}.fig.sf{display:flex;align-items:center;justify-content:center;background:var(--mo);color:var(--sub,#6b7480)}.fig.sf svg{width:min(44%,44px);height:auto;aspect-ratio:1}
+html{overscroll-behavior:none}main,.folha>div,#rcd>div{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -833,10 +834,11 @@ async function recebeVid(f){
  try{u=URL.createObjectURL(f);const r=await trata(u,(t,p)=>{if(!vale())return;nx.passo=t;nx.pc=p;const e=document.getElementById('x_e');if(e){e.textContent=t;document.getElementById('x_b').style.width=p*100+'%'}},vale);if(!r||!vale()){URL.revokeObjectURL(u);return}
   const id='v'+Date.now();VU[id]=u;r.vid.id=id;Object.assign(nx,r,{arq:f,est:'',ver:'',fita:''});if(nx.vid.fim-nx.vid.ini>VMAX)nx.vid.fim=nx.vid.ini+VMAX;vel=1;tocando=true;redVid();fazFita(u,nx)
  }catch(e){if(u)URL.revokeObjectURL(u);sai(e.message==='longo'?'O vídeo passa de 3 minutos. Envie um mais curto.':e.message==='curto'?'O vídeo é curto demais. Grave pelo menos uma repetição.':'Não consegui abrir esse vídeo. Tente outro, em MP4 ou MOV.')}}
-let ult='';
+let ult='',altK='';
 function mostrar(){
  P=pilha[pilha.length-1];const k=P.slice(0,2).join('|')+pilha.length,m=app.querySelector('main'),y=k===ult&&m?m.scrollTop:0;
- const pl0=app.querySelector('.pil'),px0=pl0&&k===ult?pl0.scrollLeft:0,f0=app.querySelector('.folha>div'),fy=f0?f0.scrollTop:0;app.innerHTML=T[P[0]](...P.slice(1))+folha;if(f0&&folha){const f1=app.querySelector('.folha>div');if(f1){f1.style.animation='none';f1.scrollTop=fy}}const nm=app.querySelector('main');if(k!==ult&&ult)nm.classList.add('surge');app.classList.toggle('comnav',!!app.querySelector('nav'));ult=k;app.querySelector('main').scrollTop=y;const pl=app.querySelector('.pil'),on=pl&&pl.querySelector('.on');if(on){pl.scrollLeft=px0;const e=on.offsetLeft-pl.offsetLeft-20,f=e+on.offsetWidth+46-pl.clientWidth;if(e<pl.scrollLeft)pl.scrollLeft=e;else if(f>pl.scrollLeft)pl.scrollLeft=f}if(P[0]==='exec')painel();ligaVid();ligaMA();ligaBk();ligaFotos();if(P[0]==='post')desenhaPost().catch(e=>{console.warn(e);const c=document.getElementById('erro');if(c)c.textContent='Não consegui montar a imagem. Volte e tente de novo.'})}
+ const pl0=app.querySelector('.pil'),px0=pl0&&k===ult?pl0.scrollLeft:0,f0=app.querySelector('.folha>div'),fy=f0?f0.scrollTop:0;app.innerHTML=T[P[0]](...P.slice(1))+folha;if(f0&&folha){const f1=app.querySelector('.folha>div');if(f1){f1.style.animation='none';f1.scrollTop=fy}}const nm=app.querySelector('main');if(k!==ult&&ult)nm.classList.add('surge');app.classList.toggle('comnav',!!app.querySelector('nav'));ult=k;app.querySelector('main').scrollTop=y;const pl=app.querySelector('.pil'),on=pl&&pl.querySelector('.on');if(on){pl.scrollLeft=px0;const e=on.offsetLeft-pl.offsetLeft-20,f=e+on.offsetWidth+46-pl.clientWidth;if(e<pl.scrollLeft)pl.scrollLeft=e;else if(f>pl.scrollLeft)pl.scrollLeft=f}if(P[0]==='exec')painel();ligaVid();ligaMA();ligaBk();ligaFotos();if(P[0]==='post')desenhaPost().catch(e=>{console.warn(e);const c=document.getElementById('erro');if(c)c.textContent='Não consegui montar a imagem. Volte e tente de novo.'})
+ if(ult!==altK){altK=ult;requestAnimationFrame(ajustaTec)}}
 const ir=(...t)=>{certeza='';pilha.push(t);mostrar()};
 function voltar(){certeza='';if(P&&P[0]==='cadastro'&&P[2]>0&&!folha){guarda();pilha[pilha.length-1]=['cadastro',P[1],P[2]-1];mostrar();return true}if(folha&&bioCb){folha='';window.bioResultado(false);return true}if(folha){folha='';mostrar();return true}if(pilha.length>1){pilha.pop();mostrar();return true}return false}
 window.voltar=voltar;
@@ -1048,10 +1050,20 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b)A[b
 app.addEventListener('input',ev=>{if(nx&&P[0]==='novoEx'){const c={x_n:'n',x_c:'c',x_o:'o'}[ev.target.id];if(c)nx[c]=ev.target.value;return}if(ev.target.id==='w_n'){const d=ev.target.value.replace(/\D/g,'').slice(0,8);ev.target.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/')}const v=ev.target.value.trim();if(ev.target.id==='bx'){busca=ev.target.value;document.getElementById('bl').hidden=!busca;document.getElementById('lex').innerHTML=catalogo(P[1]||'Todos');ligaBk();return}if(ev.target.id==='mn'){D.marca.nome=v||'Meu app';salvar();document.getElementById('mnome').textContent=D.marca.nome}if(ev.target.id==='tn'){aluno(P[1]).treinos[P[2]].nome=v||'Treino '+P[2];salvar()}});
 // ---- teclado do celular: a tela encolhe para o botão ficar acima dele, e um toque fora do campo fecha
 const digita=()=>{const f=document.activeElement;return f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&!/^(checkbox|radio|file|range|button)$/.test(f.type)?f:null};
-function ajustaTec(){const v=window.visualViewport,f=digita(),ab=v&&f&&window.innerHeight-v.height>120&&Math.abs((v.scale||1)-1)<.05;app.style.height=ab?v.height+'px':'';app.style.top=ab?v.offsetTop+'px':'';app.classList.toggle('tec',!!ab);
+function ajustaTec(){const v=window.visualViewport,f=digita(),ab=v&&f&&window.innerHeight-v.height>120&&Math.abs((v.scale||1)-1)<.05;const jan=v&&!navigator.standalone&&!window.matchMedia('(display-mode: standalone)').matches&&Math.abs((v.scale||1)-1)<.05&&window.innerHeight-v.height<=120;if(ab||jan)app.style.height=v.height+'px';else if(!v||(v.scale||1)<1.05)app.style.height='';app.style.top=ab?v.offsetTop+'px':'';app.classList.toggle('tec',!!ab);
  if(ab){const m=f.closest('main')||f.closest('.folha>div');if(m){const r=f.getBoundingClientRect(),q=m.getBoundingClientRect();if(r.bottom>q.bottom-12)m.scrollTop+=r.bottom-q.bottom+28;else if(r.top<q.top+34)m.scrollTop-=q.top+44-r.top}}else if(!f){window.scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0}}
 if(window.visualViewport){visualViewport.addEventListener('resize',ajustaTec);visualViewport.addEventListener('scroll',ajustaTec)}
 app.addEventListener('focusout',()=>setTimeout(ajustaTec,80));
+// a barra do navegador aparece e some: a altura do app acompanha sempre a área visível
+const acerta=()=>{ajustaTec();setTimeout(ajustaTec,350)};for(const e of['resize','orientationchange','pageshow'])window.addEventListener(e,acerta);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)acerta()});
+// arrastar além do começo ou do fim não passa para o navegador (menu de atualizar e fechar do Chrome no iPhone)
+{let x0=0,y0=0,ok=null;
+ const rola=(e,dy)=>{for(;e&&e!==document.documentElement;e=e.parentElement){if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&(dy>0?e.scrollTop>0:e.scrollTop+e.clientHeight<e.scrollHeight-1))return true}return false};
+ document.addEventListener('touchstart',ev=>{ok=null;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
+ document.addEventListener('touchmove',ev=>{if(ev.touches.length>1||window.visualViewport&&visualViewport.scale>1.05)return;
+  if(ok===null){const dx=ev.touches[0].clientX-x0,dy=ev.touches[0].clientY-y0;if(!dx&&!dy)return;ok=Math.abs(dx)>Math.abs(dy)||ev.target.type==='range'||rola(ev.target,dy)}
+  if(!ok&&ev.cancelable)ev.preventDefault()},{passive:false})}
 const proxCampo=f=>{const l=[...app.querySelectorAll('main input,main textarea')].filter(e=>e.offsetParent&&!e.disabled&&!/^(checkbox|radio|file)$/.test(e.type));return l.slice(l.indexOf(f)+1).find(e=>!e.value)};
 app.addEventListener('focusin',ev=>{if(ev.target.tagName==='INPUT'&&!ev.target.dataset.nv&&app.querySelector('.rod .bt'))ev.target.enterKeyHint=proxCampo(ev.target)?'next':'go';setTimeout(ajustaTec,60);setTimeout(ajustaTec,350)});
 let tq=null;document.addEventListener('pointerdown',ev=>{tq=[ev.clientX,ev.clientY]},true);
@@ -2183,7 +2195,7 @@ Object.assign(A,{
   if(S&&leK('nv_av'))await Promise.race([soltaAv(),new Promise(f=>setTimeout(f,3000))]);avM='';avD=null;setTimeout(modoAv,0);if(S){const tk=S.at;pede('/auth/v1/logout?scope=local',{tk}).catch(()=>{})}certeza='';W=null;limpaAqui();pilha=fora();mostrar()}
 });
 // ==== Atualização do app: o servidor diz qual é a última versão e a mínima aceita (a última crítica) ====
-const VERSAO='1.27.8';let nvV=null;
+const VERSAO='1.27.9';let nvV=null;
 const maior=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
 const atualizaJa=async v=>{const l=nativo()?(iosA?v.ios:v.android):'';if(l){location.href=l;return}try{if(self.caches)for(const k of await caches.keys())await caches.delete(k);if(avR)await avR.update()}catch(e){}location.reload()};
 function telaTrava(v){if(document.getElementById('trava'))return;guardaTudo();const e=document.createElement('div');e.id='trava';e.setAttribute('role','alertdialog');e.setAttribute('aria-label','Atualização necessária');e.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center;overflow:auto';
