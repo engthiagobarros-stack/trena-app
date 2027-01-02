@@ -184,7 +184,7 @@ document.addEventListener('keydown',e=>{const f=campo();if(e.key==='Enter'&&f&&f
 // mensagem de erro sempre à vista
 new MutationObserver(()=>{const e=$('derro');if(e&&e.textContent)e.scrollIntoView({block:'center'})}).observe(dg,{childList:true,subtree:true,characterData:true});
 document.addEventListener('input',e=>{if(e.target.id==='bx'){busca=e.target.value;$('lp').innerHTML=listaPer()}});
-document.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.bt');if(b.disabled)return;b.disabled=true;b.textContent='Aguarde…';try{poe(await pede('/auth/v1/token?grant_type=password',{email:$('e').value.trim().toLowerCase(),password:$('s').value}));await carrega()}catch(x){const m=['42501','invalid_credentials','email_not_confirmed','user_banned'].includes(x.cod)?'Acesso inválido.':x.message,v=$('e')?$('e').value:'';S=null;guarda();tela();$('e').value=v;$('erro').textContent=m}});
+document.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.bt');if(b.disabled)return;b.disabled=true;b.textContent='Aguarde…';try{if(await pede('/rest/v1/rpc/entrada_confere',{p_email:$('e').value.trim().toLowerCase(),p_senha:$('s').value})!==true)throw Object.assign(new Error('Acesso inválido.'),{cod:'42501'});poe(await pede('/auth/v1/token?grant_type=password',{email:$('e').value.trim().toLowerCase(),password:$('s').value}));await carrega()}catch(x){const m=['42501','invalid_credentials','email_not_confirmed','user_banned'].includes(x.cod)?'Acesso inválido.':x.message,v=$('e')?$('e').value:'';S=null;guarda();tela();$('e').value=v;$('erro').textContent=m}});
 tela();if(S)carrega().catch(e=>{S=null;guarda();tela();$('erro').textContent=e.message});
 }
 </script>
