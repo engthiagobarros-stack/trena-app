@@ -2280,7 +2280,7 @@ Object.assign(A,{
   if(S&&leK('nv_av'))await Promise.race([soltaAv(),new Promise(f=>setTimeout(f,3000))]);avM='';avD=null;setTimeout(modoAv,0);if(S){const tk=S.at;pede('/auth/v1/logout?scope=local',{tk}).catch(()=>{})}certeza='';W=null;limpaAqui();pilha=fora();mostrar()}
 });
 // ==== Atualização do app: o servidor diz qual é a última versão e a mínima aceita (a última crítica) ====
-const VERSAO='1.37.2';let nvV=null;
+const VERSAO='1.37.3';let nvV=null;
 const maior=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
 const atualizaJa=async v=>{const l=nativo()?(iosA?v.ios:v.android):'';if(l){location.href=l;return}try{if(self.caches)for(const k of await caches.keys())await caches.delete(k);if(avR)await avR.update()}catch(e){}location.reload()};
 function telaTrava(v){if(document.getElementById('trava'))return;guardaTudo();const e=document.createElement('div');e.id='trava';e.setAttribute('role','alertdialog');e.setAttribute('aria-label','Atualização necessária');e.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center;overflow:auto';
@@ -2947,8 +2947,11 @@ function agrupa(raiz,c){let k=null,ult=null;const abre=e=>{k=document.createElem
   if(e.matches('.tit')||faixa)abre(e);else if(!k){if(só||!e.matches('.lx,.lc,label,input,select,textarea,.op,.vd,.camp,.med2,.passo,.seg,.pfa,.psI,.ind,.sws,.opC,.lisC,.ft,.mesa,.legA,.lin'))continue;abre(e)}
   k.append(e);ult=e}
  if(k)fecha()}
+// avisos de Hoje e do Painel: sempre abaixo do cabeçalho e na mesma ordem: versão nova, o que pede ação, e um convite por vez (notificações ou entrada rápida)
+function avisosNoAlto(m,c){const l=[...m.children],ação=e=>e.matches('.avpl')||e.matches('section.vd')&&/border-color/.test(e.getAttribute('style')||''),cv=l.filter(e=>e.matches('.vd.lx')&&e.querySelector('[data-a=fechaAv],[data-a=fechaDes]')),nv=l.filter(e=>e.matches('.nvD'));
+ cv.slice(nv.length?0:1).forEach(e=>e.remove());c.after(...nv,...l.filter(ação),...(nv.length?[]:cv.slice(0,1)))}
 moldura=()=>{const m=app.querySelector('main'),c=m&&m.querySelector(':scope>.cab2,:scope>.fa2'),on=!!(c&&D.sessao&&S&&!FORAM.includes(P[0]));app.classList.toggle('intr',on);if(!on)return;
- const nv=m.querySelector('.nvD');if(nv)c.after(nv); // atualização: sempre no alto da tela
+ if(P[0]==='hoje'||P[0]==='painel')avisosNoAlto(m,c);
  if(!app.querySelector('nav')&&!app.querySelector('.rod'))m.insertAdjacentHTML('afterend',nav(abaDe()));agrupa(m,c)};
 // a busca redesenha só a lista: os cartões voltam logo depois
 app.addEventListener('input',()=>{if(app.classList.contains('intr'))for(const e of app.querySelectorAll('main>div:not([class])'))if(listaD(e))agrupa(e)});
